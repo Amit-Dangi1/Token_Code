@@ -52,7 +52,7 @@ export const login = async (req,res,next) => {
         return res.status(500).json({message:"Internal Server Error"});
         
     }
-}
+};
 
 export const RefreshToken = async (req,res,next) => {
     try {
@@ -85,9 +85,25 @@ export const RefreshToken = async (req,res,next) => {
         return res.status(403).json({message:"Invalid Token",errorname:error.message});
         
     }
-}
+};
 
+export const Logout = async (req,res,next) => {
+    try {
+        let{refreshtoken} = req.body;
+        if(!refreshtoken)
+            return res.status(400).json({message:"Token is required"});
+        let decode = jwt.verify(refreshtoken,"amitdangi");
+        const user = await User.findOne({_id:decode.id});
+        if(!user)
+            return res.status(200).json({message:"Logout"});
+        user.refreshToken=user.refreshToken.filter(rt=>rt.token!==refreshtoken);
+        await user.save();
+        res.json({message:"Logout"})
 
+    } catch (error) {
+        
+    }
+};
 
 function generateToken(id,name,email){
     let payload = {id,name,email};
